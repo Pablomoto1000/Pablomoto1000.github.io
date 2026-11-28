@@ -1,0 +1,363 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  --font-heading: var(--font-display);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Synthwave palette (matches the OBS overlays). Single dark theme. */
+:root {
+  --deep: #0d0420;
+  --purple: #2a0f4a;
+  --plum: #7a1f6b;
+  --pink: #ff2e88;
+  --orange: #ff8a3d;
+  --gold: #ffd166;
+  --teal: #19d3c5;
+  --cyan: #22d3ee;
+
+  --horizon: 30svh;
+  --sun: clamp(240px, 70vw, 520px);
+
+  --background: var(--deep);
+  --foreground: #ffffff;
+  --card: rgb(13 4 32 / 0.6);
+  --card-foreground: #ffffff;
+  --popover: var(--purple);
+  --popover-foreground: #ffffff;
+  --primary: var(--pink);
+  --primary-foreground: #ffffff;
+  --secondary: var(--purple);
+  --secondary-foreground: #ffffff;
+  --muted: rgb(255 255 255 / 0.08);
+  --muted-foreground: rgb(255 255 255 / 0.65);
+  --accent: var(--cyan);
+  --accent-foreground: var(--deep);
+  --destructive: #ef4444;
+  --border: rgb(255 255 255 / 0.12);
+  --input: rgb(255 255 255 / 0.15);
+  --ring: var(--cyan);
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    background: var(--deep);
+  }
+  body {
+    @apply bg-background text-foreground;
+    overflow-x: clip;
+    min-height: 100svh;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* ---------- Backdrop ---------- */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--deep);
+}
+
+.sky {
+  position: absolute;
+  inset: 0 0 var(--horizon) 0;
+  background:
+    radial-gradient(90% 45% at 50% 100%, rgb(255 138 61 / 0.55), transparent 70%),
+    linear-gradient(180deg, #0d0420 0%, #2a0f4a 38%, #7a1f6b 66%, #ff2e88 88%, #ff8a3d 100%);
+}
+
+.stars span {
+  position: absolute;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.8);
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.sun-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--horizon) - var(--sun) * 0.22);
+  width: var(--sun);
+  height: var(--sun);
+  translate: -50% 0;
+  animation: sun-rise 3.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sun {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--gold) 0%, var(--orange) 45%, var(--pink) 100%);
+  -webkit-mask:
+    linear-gradient(180deg, #000 0 46%, transparent 46%),
+    repeating-linear-gradient(180deg, #000 0 5.2%, transparent 5.2% 7%);
+  mask:
+    linear-gradient(180deg, #000 0 46%, transparent 46%),
+    repeating-linear-gradient(180deg, #000 0 5.2%, transparent 5.2% 7%);
+  animation: sun-bob 9s ease-in-out 3.2s infinite alternate;
+}
+
+.sun-glow {
+  position: absolute;
+  inset: -35%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 46 136 / 0.55), rgb(255 138 61 / 0.25) 55%, transparent 75%);
+  animation: sun-glow 5s ease-in-out infinite alternate;
+}
+
+@keyframes sun-rise {
+  from { transform: translateY(45%); opacity: 0.4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes sun-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4%); }
+}
+@keyframes sun-glow {
+  from { opacity: 0.6; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1.05); }
+}
+
+.palm {
+  position: absolute;
+  bottom: calc(var(--horizon) - 2px);
+  fill: var(--deep);
+  opacity: 0.94;
+  overflow: visible;
+}
+.palm-sway {
+  transform-box: fill-box;
+  transform-origin: 40% 100%;
+  animation: sway 7s ease-in-out infinite alternate;
+}
+.palm-l1 { left: -9vw; height: clamp(190px, 36svh, 380px); }
+.palm-l2 { left: 14vw; height: clamp(110px, 20svh, 220px); opacity: 0.8; }
+.palm-r1 { right: -7vw; height: clamp(170px, 32svh, 340px); transform: scaleX(-1); }
+.palm-r2 { right: 16vw; height: clamp(90px, 16svh, 180px); transform: scaleX(-1); opacity: 0.75; }
+.palm-l2 .palm-sway { animation-duration: 9s; animation-delay: -3s; }
+.palm-r1 .palm-sway { animation-duration: 8s; animation-delay: -2s; }
+.palm-r2 .palm-sway { animation-duration: 10s; animation-delay: -5s; }
+
+@media (max-width: 640px) {
+  .palm-l2, .palm-r2 { display: none; }
+}
+
+@keyframes sway {
+  from { transform: rotate(-1.5deg); }
+  to { transform: rotate(1.5deg); }
+}
+
+.floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--horizon);
+  overflow: hidden;
+  perspective: 220px;
+  perspective-origin: 50% 0%;
+  background: linear-gradient(180deg, #3a0d55 0%, #1a0633 35%, var(--deep) 100%);
+  border-top: 2px solid rgb(255 46 136 / 0.9);
+  box-shadow: 0 -2px 24px rgb(255 46 136 / 0.7);
+}
+
+.grid-floor {
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 400%;
+  height: 210px;
+  transform-origin: 50% 0;
+  transform: rotateX(82deg);
+  background:
+    repeating-linear-gradient(90deg, rgb(25 211 197 / 0.75) 0 2px, transparent 2px 48px),
+    repeating-linear-gradient(180deg, rgb(25 211 197 / 0.75) 0 2px, transparent 2px 24px);
+  animation: grid-scroll 1.2s linear infinite;
+}
+
+@keyframes grid-scroll {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 0, 0 24px; }
+}
+
+.floor-haze {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(255 46 136 / 0.55) 0%, rgb(58 13 85 / 0.6) 12%, transparent 45%);
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(13 4 32 / 0.65) 100%);
+}
+
+/* ---------- Title ---------- */
+.neon-title {
+  filter: drop-shadow(0 5px 0 rgb(13 4 32 / 0.6)) drop-shadow(0 0 18px rgb(255 46 136 / 0.7))
+    drop-shadow(0 0 48px rgb(255 46 136 / 0.35));
+  animation: flicker 7s linear 2s infinite;
+}
+.neon-title > span {
+  background: linear-gradient(180deg, #fff 0%, #ffe3f0 40%, var(--pink) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes flicker {
+  0%, 89%, 91.5%, 94%, 100% { opacity: 1; }
+  90% { opacity: 0.55; }
+  93% { opacity: 0.75; }
+}
+
+/* ---------- Channel cards ---------- */
+.channel-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 104px;
+  padding: 1.1rem 1.1rem 1.1rem 1rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    rgb(13 4 32 / 0.68);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.04) inset,
+    0 10px 30px rgb(0 0 0 / 0.45),
+    0 0 22px color-mix(in srgb, var(--accent) 25%, transparent);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  outline: none;
+}
+.channel-card:hover,
+.channel-card:focus-visible {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.06) inset,
+    0 18px 40px rgb(0 0 0 / 0.5),
+    0 0 36px color-mix(in srgb, var(--accent) 65%, transparent),
+    0 0 90px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.channel-card:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+.channel-card.is-live {
+  animation: live-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes live-glow {
+  0%, 100% { box-shadow: 0 10px 30px rgb(0 0 0 / 0.45), 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+  50% { box-shadow: 0 10px 30px rgb(0 0 0 / 0.45), 0 0 46px color-mix(in srgb, var(--accent) 75%, transparent); }
+}
+
+.channel-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 70%, transparent);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.channel-card:hover .channel-icon {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.channel-shine {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.16) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.8s ease;
+}
+.channel-card:hover .channel-shine {
+  transform: translateX(120%);
+}
+
+.live-ping {
+  animation: live-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes live-ping {
+  75%, 100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .stars span,
+  .sun-wrap,
+  .sun,
+  .sun-glow,
+  .palm-sway,
+  .grid-floor,
+  .neon-title,
+  .channel-card.is-live,
+  .live-ping {
+    animation: none !important;
+  }
+  .channel-shine,
+  .channel-icon {
+    transition: none;
+  }
+}
